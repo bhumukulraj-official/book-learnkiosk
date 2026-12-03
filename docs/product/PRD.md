@@ -1,6 +1,6 @@
 # Product requirements — LearnKiosk
 
-Status: approved for build. Budget envelope: ₹26,000.
+Status: approved for build. Budget envelope: ₹33,500.
 
 ## Business problem
 Creators don't want 40% Udemy commission. The original business claims are supplied assumptions, not independently validated market statistics.

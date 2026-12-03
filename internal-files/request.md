@@ -23,8 +23,8 @@ Creator uploads videos -> students pay & watch with certificate.
 - **F4:** Issue completion PDF based on lesson checklist.
 
 ## Budget the request would carry
-- Proposed: ₹26,000
-- Same amount in paise for `POST /requests`: 2600000
+- Proposed: ₹33,500
+- Same amount in paise for `POST /requests`: 3350000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set
