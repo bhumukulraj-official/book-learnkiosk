@@ -28,8 +28,14 @@ Quote line items on the studio API use rupees.
 Multi-instructor marketplace, DRM guarantee, proctored exams, accredited certification. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| LK-01 video provider/IDs/signed playback/domains/sandbox | Client creator + provider | Open — blocker | M1; blocks video/playback |
+| LK-02 payment provider/checkout/webhook/sandbox | Client creator + provider | Open — blocker | M1; blocks payment |
+| LK-03 entitlement grant/revoke/playback expiry/refund | Client creator + Studio lead | Open — blocker | M1; blocks access |
+| LK-04 lesson completion/progress/re-completion | Client creator | Open — blocker | M2; blocks completion |
+| LK-05 refund/revocation/certificate access | Client creator | Open — blocker | M2; blocks access/certificate |
+| LK-06 certificate template/disclaimer/numbering/retention | Client creator | Open — blocker | M2; blocks certificate |
+| LK-07 course/student/payment fixtures, acceptance signatory and provider modes | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| LK-08 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

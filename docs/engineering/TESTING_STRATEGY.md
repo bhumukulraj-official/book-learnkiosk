@@ -1,33 +1,36 @@
 # Testing and acceptance — LearnKiosk
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use approved video/payment test accounts, synthetic course and students. Every case needs fixture, environment, provider mode, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Publish one creator's course with hosted videos | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Use verified hosted payment checkout | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Grant enrolled users signed playback access | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Issue completion PDF based on lesson checklist | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `published → purchased → enrolled → progressing → completed` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one course cannot corrupt related lesson records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- Streaming/storage costs are extra.
-- Access control cannot guarantee piracy prevention.
-- Certificate is not accredited.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| LK-F1-P / LK-F1-F | Course/lessons | **Pass:** the creator publishes one valid course with ordered lessons and approved video references/public fields. | **Fail:** invalid price/video/order leaves the course unpublished; student/anonymous cannot edit or read unpublished references; cross-creator access is denied. |
+| LK-F2-P / LK-F2-F | Verified checkout | **Pass:** a student completes provider-hosted test checkout and a verified callback creates one active enrollment/entitlement. | **Fail:** provider outage, invalid signature, amount/currency mismatch or duplicate reference leaves unverified state and grants no playback; student cannot mark paid; worker cannot approve refunds. |
+| LK-F3-P / LK-F3-F | Signed playback | **Pass:** an entitled student receives a short-lived signed grant for the correct lesson and can play it. | **Fail:** unpaid/revoked/other student, unpublished lesson or expired/tampered grant receives no new playback; provider failure is retryable and does not complete the lesson; anonymous is denied. |
+| LK-F4-P / LK-F4-F | Completion PDF | **Pass:** satisfying LK-04 issues one PDF with approved student/course/date/template/disclaimer fields. | **Fail:** incomplete progress shows remaining lessons and no certificate; render failure is retryable; student cannot alter rule/template/other progress; duplicate issue creates no second certificate. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## Entitlement, progress and provider checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including unpublish, refund/revocation and re-enrollment.
+- Replay payment callbacks, playback grants and completion jobs; confirm no duplicate enrollment, entitlement or certificate.
+- Test expired/tampered playback grants, cross-student/course access, revoked entitlement and provider signing failure.
+- Verify completion after course/lesson edits under LK-04 and certificate access after refund under LK-05.
+
+## Security and operational checks
+
+- Student sees only own enrollment/playback/progress/certificate; creator controls course/rules; worker cannot approve refunds; public sees only marketing fields.
+- Video/provider secrets and unnecessary student/payment data are absent from logs/certificates; retention is verified.
+- Staging smoke, backup restore and one representative course/checkout/enrollment/playback/progress/certificate verification are recorded before M3.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, unpaid-access, entitlement, completion-integrity or data-loss defect is accepted. The creator approves F1–F4, providers/completion/refund/certificate rules and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, provider mode, result, timestamp and reviewer |
+| Payment/entitlement evidence | Provider reference, verification, enrollment/entitlement and revocation result |
+| Playback/completion evidence | Grant scope/expiry, progress rule and certificate version/retry |
+| Handover | Accepted limitations, retention owner and client signatory |
